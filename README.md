@@ -97,7 +97,7 @@ under docker compose it is an MLflow server with a named volume.
 
 ## How to run
 
-Requires Python 3.12 or 3.13. No API keys or accounts are needed.
+Requires Python 3.12 or newer. No API keys or accounts are needed.
 
 ```bash
 python3 -m venv .venv
@@ -147,7 +147,7 @@ and the noise threshold, the gate rules, the pipeline against a temporary SQLite
 store (promotion, rejection of an identical retrain, a failed validation), and the API through
 FastAPI's test client (predictions equal to the registered model's, input errors, drift on
 shifted traffic, startup without a champion). Nothing in the suite needs Docker or network
-access. `.github/workflows/tests.yml` runs lint and tests on Python 3.12 and 3.13; both jobs passed on 20 December 2026.
+access. `.github/workflows/tests.yml` runs lint and tests on Python 3.12 and 3.15; both jobs passed on 20 December 2026.
 
 ## Results
 
