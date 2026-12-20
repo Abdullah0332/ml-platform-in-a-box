@@ -147,7 +147,7 @@ and the noise threshold, the gate rules, the pipeline against a temporary SQLite
 store (promotion, rejection of an identical retrain, a failed validation), and the API through
 FastAPI's test client (predictions equal to the registered model's, input errors, drift on
 shifted traffic, startup without a champion). Nothing in the suite needs Docker or network
-access. `.github/workflows/tests.yml` runs lint and tests on Python 3.12 and 3.13.
+access. `.github/workflows/tests.yml` runs lint and tests on Python 3.12 and 3.13; both jobs passed on 20 December 2026.
 
 ## Results
 
@@ -222,8 +222,6 @@ and 200 for `mlflow:5000`, which is the name the containers use.
   never been built and the containers have never been started. Volume permissions for the
   non-root user and the start-up ordering are untested.
 - The `traffic` compose service (`--profile demo`). Same requirement.
-- The GitHub Actions workflow. It runs once the repository is pushed to GitHub.
-- Python 3.12. The CI matrix includes it; locally only 3.13.9 was run.
 - The MLflow UI. Runs, tags and aliases were checked through the client API in the tests, but
   the UI has not been opened to look at them.
 
