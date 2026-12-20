@@ -1,0 +1,64 @@
+x-app: &app
+  build: .
+  image: ml-platform-in-a-box:local
+
+x-mlflow-env: &mlflow-env
+  MLFLOW_TRACKING_URI: http://mlflow:5000
+
+services:
+  mlflow:
+    <<: *app
+    # SQLite allows one writer, so a single worker. --allowed-hosts is needed because
+    # the other containers reach the server under the hostname "mlflow", which MLflow's
+    # host check would otherwise refuse.
+    command: >
+      mlflow server
+      --host 0.0.0.0 --port 5000 --workers 1
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+      --allowed-hosts mlflow:5000,localhost:5000,127.0.0.1:5000
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow-data:/mlflow
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  pipeline:
+    <<: *app
+    command: >
+      sh -c "python -m mlplatform.pipeline --model logreg &&
+             python -m mlplatform.pipeline --model gbm"
+    environment: *mlflow-env
+    depends_on:
+      mlflow:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    command: uvicorn mlplatform.serving.app:create_app --factory --host 0.0.0.0 --port 8000
+    environment: *mlflow-env
+    ports:
+      - "8000:8000"
+    depends_on:
+      pipeline:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  traffic:
+    <<: *app
+    profiles: ["demo"]
+    command: python -m mlplatform.simulate --url http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  mlflow-data:
